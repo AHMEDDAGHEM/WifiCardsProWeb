@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+
+:root {
+  --background: #f3f8f6;
+  --foreground: #0b2a25;
+  --card: #ffffff;
+  --muted: #e6f0ec;
+  --muted-foreground: #4a635d;
+  --primary: #0e5e52;
+  --primary-foreground: #ffffff;
+  --primary-dark: #08332d;
+  --accent: #d9a21b;
+  --accent-soft: #f5d061;
+  --accent-foreground: #0b2a25;
+  --aqua: #5ec4b0;
+  --border: rgba(14, 94, 82, 0.12);
+
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-bg-strong: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 50px -20px rgba(8, 51, 45, 0.22);
+}
+
+@theme inline {
+  --font-sans: var(--font-arabic), system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-aqua: var(--aqua);
+  --color-border: var(--border);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.glass-panel {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+}

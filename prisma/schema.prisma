@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Router {
+  id               Int           @id @default(autoincrement())
+  name             String
+  host             String
+  port             Int           @default(8728)
+  username         String        @default("admin")
+  passwordEnc      String
+  role             String        @default("hotspot") // hotspot | balancer
+  pairedBalancerId Int?
+  wanInterfaces    String        @default("") // optional comma-separated WAN names
+  osVersion        String        @default("")
+  boardName        String        @default("")
+  isActive         Boolean       @default(true)
+  lastSyncAt       DateTime?
+  createdAt        DateTime      @default(now())
+  packages         Package[]
+  sales            CardSale[]
+  snapshots        NocSnapshot[]
+  alerts           AlertLog[]
+  batches          Batch[]
+}
+
+model Batch {
+  id             Int             @id @default(autoincrement())
+  routerId       Int
+  packageName    String
+  kind           String          @default("um") // um | hs
+  count          Int
+  price          Float           @default(0)
+  status         String          @default("uploaded") // pending | uploaded
+  sellingPointId Int?
+  vlan           String          @default("")
+  note           String          @default("")
+  createdAt      DateTime        @default(now())
+  router         Router          @relation(fields: [routerId], references: [id], onDelete: Cascade)
+  cards          GeneratedCard[]
+}
+
+model GeneratedCard {
+  id       Int    @id @default(autoincrement())
+  batchId  Int
+  username String
+  password String @default("")
+  isFree   Boolean @default(false)
+  batch    Batch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+}
+
+model Package {
+  id       Int    @id @default(autoincrement())
+  routerId Int
+  name     String
+  price    Float  @default(0)
+  validity String @default("")
+  kind     String @default("um")
+  router   Router @relation(fields: [routerId], references: [id], onDelete: Cascade)
+
+  @@unique([routerId, name, kind])
+}
+
+model CardSale {
+  id          Int      @id @default(autoincrement())
+  routerId    Int
+  username    String
+  packageName String
+  price       Float    @default(0)
+  activatedAt DateTime
+  dateSource  String
+  nasPort     String   @default("")
+  uptimeSec   Int      @default(0)
+  bytesTotal  Float    @default(0)
+  router      Router   @relation(fields: [routerId], references: [id], onDelete: Cascade)
+
+  @@unique([routerId, username])
+  @@index([routerId, activatedAt])
+}
+
+model NocSnapshot {
+  id           Int      @id @default(autoincrement())
+  routerId     Int
+  createdAt    DateTime @default(now())
+  cpuLoad      Int      @default(0)
+  freeMemMb    Int      @default(0)
+  totalMemMb   Int      @default(0)
+  activeUsers  Int      @default(0)
+  downloadMbps Float    @default(0)
+  uploadMbps   Float    @default(0)
+  pingGwMs     Float    @default(0)
+  pingExtMs    Float    @default(0)
+  pingLossPct  Float    @default(0)
+  wanJson      String   @default("[]")
+  queueJson    String   @default("[]")
+  router       Router   @relation(fields: [routerId], references: [id], onDelete: Cascade)
+
+  @@index([routerId, createdAt])
+}
+
+model SellingPoint {
+  id            Int         @id @default(autoincrement())
+  name          String
+  code          String      @default("")
+  commissionPct Float       @default(0)
+  phone         String      @default("")
+  notes         String      @default("")
+  createdAt     DateTime    @default(now())
+  debts         DebtEntry[]
+}
+
+model DebtEntry {
+  id             Int          @id @default(autoincrement())
+  sellingPointId Int
+  amount         Float
+  paidAmount     Float        @default(0)
+  note           String       @default("")
+  dueDate        DateTime?
+  createdAt      DateTime     @default(now())
+  sellingPoint   SellingPoint @relation(fields: [sellingPointId], references: [id], onDelete: Cascade)
+}
+
+model AlertLog {
+  id        Int      @id @default(autoincrement())
+  routerId  Int?
+  severity  String   @default("warn") // info | warn | critical
+  category  String   @default("noc")
+  message   String
+  createdAt DateTime @default(now())
+  router    Router?  @relation(fields: [routerId], references: [id], onDelete: SetNull)
+}
+
+model Setting {
+  key   String @id
+  value String
+}
